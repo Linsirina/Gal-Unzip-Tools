@@ -13,7 +13,7 @@ A free and open-source Windows 7-Zip context-menu enhancement with smart extract
 
 ## 版本状态 / Release status
 
-当前开发基线为 **GUT-001-R04**。R04 本机 Shell 菜单检测通过；R04 的人工右键、实际解压、ENC、LZ4、卸载及 Windows 10 测试仍未独立完成。首次公开二进制发行需核对依赖许可、对应源码及安装包内容。**仓库初始化不等于安装包已经发布。**
+**GUT-001-R04** 是当前正式使用基线，计划作为 **v1.0.0** 首发版本。维护者已确认在 Windows 环境中完成安装、现场测试并投入日常使用。该确认不代表每个测试矩阵项目（包括 Windows 10）均经过独立复测。公开二进制 Release 尚未上传；发布时需附对应源码、组件许可证及校验信息。
 
 ## 第三方组件 / Third-party components
 
