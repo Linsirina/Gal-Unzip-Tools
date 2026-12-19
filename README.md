@@ -1,0 +1,24 @@
+# Gal Unzip Tools
+
+免费开源的 Windows 7-Zip 右键增强组件。提供两个独立的传统右键菜单：**智能解压**与**深层解压**，支持现有后端的 LZ4 与 SSE ENC 解包。
+
+A free and open-source Windows 7-Zip context-menu enhancement with smart extraction, recursive extraction, LZ4 and SSE ENC support.
+
+## 功能 / Features
+
+- **智能解压 / Smart extraction**：单一顶层目录直接解压；多个顶层条目或散文件自动创建同名目录。
+- **深层解压 / Recursive extraction**：自动继续解开嵌套压缩包，并报告失败层级。
+- **LZ4 与 ENC**：沿用既有解压后端；ENC 提示输入密码，中文密码请勾选输入框旁的中文输入提示选项。
+- **Windows 右键菜单**：Windows 11 通过「显示更多选项」访问两个独立入口；不提供新式一级菜单，不修改原 7-Zip 默认打开方式。
+
+## 版本状态 / Release status
+
+当前开发基线为 **GUT-001-R04**。R04 本机 Shell 菜单检测通过；R04 的人工右键、实际解压、ENC、LZ4、卸载及 Windows 10 测试仍未独立完成。首次公开二进制发行需核对依赖许可、对应源码及安装包内容。**仓库初始化不等于安装包已经发布。**
+
+## 第三方组件 / Third-party components
+
+使用 7-Zip Zstandard（Tino Reichardt / mcmilk）、SSE File Encryptor（Paranoia Works）及 Eclipse Temurin Java。第三方组件归各自权利人所有；适用许可证及再分发条件以随包文件为准。参见 [第三方声明](THIRD_PARTY_NOTICE.md)。
+
+## 源码与构建 / Source and build
+
+原始 R04 审核交付中的 `src/` 包含 C# 核心、安装器、卸载脚本和测试入口；构建依赖外部原始工作区的 7-Zip Zstandard 和 SSE/Java 文件。公开源码及构建材料将在核验后补齐。
