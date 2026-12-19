@@ -13,7 +13,13 @@ A free and open-source Windows 7-Zip context-menu enhancement with smart extract
 
 ## 版本状态 / Release status
 
-**GUT-001-R04** 是当前正式使用基线，计划作为 **v1.0.0** 首发版本。维护者已确认在 Windows 环境中完成安装、现场测试并投入日常使用。该确认不代表每个测试矩阵项目（包括 Windows 10）均经过独立复测。公开二进制 Release 尚未上传；发布时需附对应源码、组件许可证及校验信息。
+**GUT-001-R04** 是当前正式使用基线，已作为 **v1.0.0** 发布。维护者已确认在 Windows 环境中完成安装、现场测试并投入日常使用。该确认不代表每个测试矩阵项目（包括 Windows 10）均经过独立复测。安装包请见 [v1.0.0 Release](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.0.0)。
+
+## 开源许可证 / License
+
+本项目中由 **Linsirina** 持有授权权利的原创源码以 [MIT License](LICENSE) 发布，Copyright (c) 2026 Linsirina。MIT **不覆盖** 7-Zip Zstandard、SSE File Encryptor、Eclipse Temurin Java 或任何其他第三方代码、二进制文件及素材；它们仍按各自适用的许可证和再分发条件授权。对移植或引用的第三方代码，保留原始许可证及版权通知。
+
+Original source code that Linsirina has the right to license is released under the [MIT License](LICENSE). Third-party components are **not** relicensed under MIT; their respective licenses and notices continue to apply.
 
 ## 第三方组件 / Third-party components
 
