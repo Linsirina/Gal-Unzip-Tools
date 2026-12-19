@@ -8,8 +8,12 @@ A free and open-source Windows 7-Zip context-menu enhancement with smart extract
 
 - **智能解压 / Smart extraction**：单一顶层目录直接解压；多个顶层条目或散文件自动创建同名目录。
 - **深层解压 / Recursive extraction**：自动继续解开嵌套压缩包，并报告失败层级。
+
+  > **⚠️ 使用提示：** 不建议对普通软件安装包或程序压缩包使用「深层解压」。该功能会递归识别并解开内部的其他压缩包，可能打乱原有文件结构。普通软件压缩包建议使用「智能解压」。
 - **LZ4 与 ENC**：沿用既有解压后端；ENC 提示输入密码，中文密码请勾选输入框旁的中文输入提示选项。
 - **Windows 右键菜单**：Windows 11 通过「显示更多选项」访问两个独立入口；不提供新式一级菜单，不修改原 7-Zip 默认打开方式。
+
+**原包保留 / Archive preservation：** 解压完成后不会删除原始压缩包；使用「深层解压」时，解压过程中发现并处理的内部嵌套压缩包也会一并保留。
 
 ## 版本状态 / Release status
 
