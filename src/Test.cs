@@ -15,7 +15,7 @@ class Test {
     var show=form.Controls.OfType<System.Windows.Forms.CheckBox>().Single();
     show.Checked=true;
     box.Text="X";box.SelectAll();box.SelectedText=secret;
-    if(!form.Controls.Cast<System.Windows.Forms.Control>().Any(c=>c.Text=="输入中文密码时请勾选"))throw new Exception("hint");
+    if(!form.Controls.Cast<System.Windows.Forms.Control>().Any(c=>c.Text=="输入中文密码时请勾选显示密码"))throw new Exception("hint");
     ((System.Windows.Forms.Button)form.AcceptButton).PerformClick();
    };
    timer.Start();return Gut.Ask(path);
@@ -76,7 +76,7 @@ class Test {
     Check("T06",Gut.errors.Any(x=>x.Contains("密码错误"))&&!Directory.Exists("wrong"));
     File.Copy(file+".enc","cancel.enc");Gut.prompt=x=>Dialog(x,null);Gut.Extract("cancel.enc",false);Check("T07-dialog",Gut.errors.Any(x=>x.Contains("取消"))&&!Directory.Exists("cancel"));
     File.Copy(file+".enc","runtime.enc");Gut.prompt=x=>pw;
-    int reads=0;Gut.Available=x=>++reads<=2?1L<<30:1;
+    int reads=0;Gut.Available=x=>x.EndsWith("-sse")||++reads<=2?1L<<30:1;
     Gut.Extract("runtime.enc",true);
     Check("runtime protection",Gut.errors.Any(x=>x.Contains("磁盘空间不足"))&&File.Exists("runtime.enc")&&!Directory.Exists("runtime"));
     Gut.Available=original;Gut.budgets.Clear();
@@ -85,6 +85,8 @@ class Test {
   }
  }
 }
+
+
 
 
 

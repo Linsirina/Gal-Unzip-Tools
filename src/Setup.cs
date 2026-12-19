@@ -44,25 +44,49 @@ class Setup {
   return Location(Path.Combine(root,"7z.dll"));
  }
  static string Location(string path){return "\""+path+"\",0";}
+ static bool PickLanguage(){
+  using(var f=new Form{Text="Gal Unzip Tools · Language",Width=435,Height=205,StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MinimizeBox=false,MaximizeBox=false}){
+   var list=new ComboBox{Left=20,Top=51,Width=375,DropDownStyle=ComboBoxStyle.DropDownList};
+   var ok=new Button{Left=174,Top=101,Width=105,Height=32,DialogResult=DialogResult.OK};
+   var cancel=new Button{Left=290,Top=101,Width=105,Height=32,DialogResult=DialogResult.Cancel};
+   string[] codes={"auto","zh","ja","en"};
+   string detected=Language.Detect();
+   string name=detected=="zh"?"简体中文":detected=="ja"?"日本語":"English";
+   list.Items.AddRange(new object[]{"7-Zip · Auto ("+name+")","简体中文","日本語","English"});
+   list.SelectedIndexChanged+=delegate{
+    Language.Select(codes[list.SelectedIndex]);
+    ok.Text=Language.T("下一步","次へ","Next");
+    cancel.Text=Language.T("取消","キャンセル","Cancel");
+    f.Text="Gal Unzip Tools · "+Language.T("选择语言","言語の選択","Choose language");
+   };
+   list.SelectedIndex=Array.IndexOf(codes,Language.Mode);
+   f.Controls.AddRange(new Control[]{list,new Label{Text="选择语言   /   言語の選択   /   Language",AutoSize=true,Left=18,Top=20},ok,cancel});
+   f.AcceptButton=ok;f.CancelButton=cancel;
+   return f.ShowDialog()==DialogResult.OK;
+  }
+ }
+ [STAThread]
  static int Main(string[] args){
   bool quiet=args.Contains("/quiet");
   string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GalUnzipTools");
   try{
-   if(!quiet&&MessageBox.Show("仅限本地验收。安装到 "+root+" 并注册智能解压、深层解压两个传统菜单？","Gal Unzip Tools 0.1 R04",MessageBoxButtons.OKCancel)!=DialogResult.OK)return 1;
+   Language.Load(root);Application.EnableVisualStyles();
+   if(!quiet&&!PickLanguage())return 1;
+   if(!quiet&&MessageBox.Show(string.Format(Language.T("将安装到 {0}，并添加智能解压、深层解压两个右键菜单。","{0} にインストールし、スマート解凍と再帰解凍を右クリックメニューに追加します。","Install to {0} and add Smart Extract and Deep Extract to the context menu?"),root),"Gal Unzip Tools 1.1.0",MessageBoxButtons.OKCancel)!=DialogResult.OK)return 1;
    if(Directory.Exists(root)){
-    if((File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0||!File.Exists(Path.Combine(root,"GUT-001.marker")))throw new Exception("已有非本组件目录");
+    if((File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0||!File.Exists(Path.Combine(root,"GUT-001.marker")))throw new Exception(Language.T("已有非本组件目录","別のフォルダーが既に存在します","Installation folder belongs to another application"));
     foreach(var dir in Directory.GetDirectories(root))Check(dir);
    }
    foreach(string mode in new[]{"smart","deep","menu","01smart","02deep"})
     using(var k=Registry.CurrentUser.OpenSubKey(verbs+mode))
-     if(k!=null&&(string)k.GetValue("GUT")!=root)throw new Exception("菜单键冲突");
+     if(k!=null&&(string)k.GetValue("GUT")!=root)throw new Exception(Language.T("菜单键冲突","メニュー登録の競合","Menu key conflict"));
    using(var k=Registry.CurrentUser.OpenSubKey(arp))
-    if(k!=null&&(string)k.GetValue("InstallLocation")!=root)throw new Exception("卸载键冲突");
+    if(k!=null&&(string)k.GetValue("InstallLocation")!=root)throw new Exception(Language.T("卸载键冲突","アンインストール登録の競合","Uninstall key conflict"));
    using(var mutex=new System.Threading.Mutex(false,"Local\\GalUnzipTools.Install")){
-    if(!mutex.WaitOne(0))throw new Exception("另一安装正在运行");
+    if(!mutex.WaitOne(0))throw new Exception(Language.T("另一安装正在运行","別のインストールが進行中です","Another installation is running"));
     try{Install(root);}finally{mutex.ReleaseMutex();}
    }
-   if(!quiet)MessageBox.Show("安装完成。Windows 11 请在“显示更多选项”中选择智能解压或深层解压。");
+   if(!quiet)MessageBox.Show(Language.T("安装完成。Windows 11 请在“显示更多选项”中选择智能解压或深层解压。","インストールが完了しました。Windows 11 では「その他のオプションを確認」からスマート解凍または再帰解凍を選択してください。","Installation complete. On Windows 11, select Show more options to access Smart Extract and Deep Extract."));
    return 0;
   }catch(Exception ex){if(quiet)Console.Error.WriteLine(ex);else MessageBox.Show(ex.Message);return 2;}
  }
@@ -89,7 +113,7 @@ class Setup {
   foreach(var d in Directory.GetDirectories(src))CopyTree(d,Path.Combine(dst,Path.GetFileName(d)));
  }
  static void CheckLink(string p){
-  if((File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)throw new IOException("备份拒绝链接 "+p);
+  if((File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)throw new IOException(Language.T("备份拒绝链接 ","リンクはバックアップできません ","Cannot back up link ")+p);
  }
  static void Install(string root){
   string token=Guid.NewGuid().ToString("N"),next=root+".new-"+token,backup=root+".backup-"+token;
@@ -116,14 +140,14 @@ class Setup {
     string key=verbs+name;
     using(var old=Registry.CurrentUser.OpenSubKey(key)){
      if(old==null)continue;
-     if((string)old.GetValue("GUT")!=root)throw new IOException("菜单键冲突 "+key);
+     if((string)old.GetValue("GUT")!=root)throw new IOException(Language.T("菜单键冲突 ","メニュー登録の競合 ","Menu key conflict ")+key);
     }
     Registry.CurrentUser.DeleteSubKeyTree(key,false);
    }
    foreach(string mode in new[]{"smart","deep"}){
     using(var item=Registry.CurrentUser.CreateSubKey(verbs+(mode=="smart"?"01smart":"02deep"))){
      item.SetValue("GUT",root);
-     item.SetValue("MUIVerb",mode=="smart"?"智能解压":"深层解压");
+     item.SetValue("MUIVerb",Language.Menu(mode=="deep"));
      item.SetValue("Icon",icon);
      item.SetValue("MultiSelectModel","Document");
      using(var cmd=item.CreateSubKey("command"))
@@ -131,7 +155,7 @@ class Setup {
     }
    }
    using(var k=Registry.CurrentUser.CreateSubKey(arp)){
-    k.SetValue("DisplayName","Gal Unzip Tools (本地候选版)");k.SetValue("DisplayVersion","0.1 R04");k.SetValue("InstallLocation",root);
+    k.SetValue("LanguageMode",Language.Mode);k.SetValue("DisplayName","Gal Unzip Tools");k.SetValue("DisplayVersion","1.1.0");k.SetValue("InstallLocation",root);
     k.SetValue("UninstallString","\""+Environment.SystemDirectory+"\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -ExecutionPolicy Bypass -File \""+root+"\\Remove.ps1\"");
    }
 #if TEST_ROLLBACK
@@ -145,17 +169,23 @@ class Setup {
     Registry.CurrentUser.DeleteSubKeyTree(keys[i],false);
     if(saved[i]!=null)using(var k=Registry.CurrentUser.CreateSubKey(keys[i]))saved[i].Write(k);
    }catch(Exception e){issues.Add(e.Message);}
-   if(issues.Count!=0)throw new IOException("回滚异常，检查 "+backup+" "+string.Join(" ",issues),failure);
-   throw new IOException("安装失败，已保留原状态。"+failure.Message,failure);
+   if(issues.Count!=0)throw new IOException(Language.T("回滚异常，检查 ","復元に失敗しました。確認してください ","Rollback failed. Check ")+backup+" "+string.Join(" ",issues),failure);
+   throw new IOException(Language.T("安装失败，已保留原状态。","インストールに失敗しました。元の状態を維持しました。","Installation failed. Previous state preserved. ")+failure.Message,failure);
   }finally{
    if(Directory.Exists(next))Directory.Delete(next,true);
   }
-  if(moved)try{Directory.Delete(backup,true);}catch(Exception e){MessageBox.Show("升级成功，备份清理失败 "+backup+" "+e.Message);}
+  if(moved)try{Directory.Delete(backup,true);}catch(Exception e){MessageBox.Show(Language.T("升级成功，备份清理失败 ","更新は完了しましたが、バックアップを削除できません ","Upgrade complete. Could not remove backup ")+backup+" "+e.Message);}
  } static void Check(string dir){
-  if((File.GetAttributes(dir)&FileAttributes.ReparsePoint)!=0)throw new Exception("目录含链接");
+  if((File.GetAttributes(dir)&FileAttributes.ReparsePoint)!=0)throw new Exception(Language.T("目录含链接","フォルダーにリンクが含まれています","Folder contains links"));
   foreach(var d in Directory.GetDirectories(dir))Check(d);
  }
 }
+
+
+
+
+
+
 
 
 

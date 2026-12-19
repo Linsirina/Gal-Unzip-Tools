@@ -1,8 +1,20 @@
 ﻿$ErrorActionPreference='Stop'
+$arp='Software\Microsoft\Windows\CurrentVersion\Uninstall\GalUnzipTools'
+$language=[Microsoft.Win32.Registry]::GetValue("HKEY_CURRENT_USER\$arp",'LanguageMode','auto')
+if(!$language -or $language -eq 'auto'){
+ $language=[Microsoft.Win32.Registry]::GetValue('HKEY_CURRENT_USER\Software\7-Zip','Lang','')
+ if(!$language){$language=[Globalization.CultureInfo]::CurrentUICulture.Name}
+}
+function Get-GutMessage($zh,$ja,$en){
+ if($language -match '^zh([-_]|$)'){return $zh}
+ if($language -match '^ja([-_]|$)'){return $ja}
+ return $en
+}
+trap {Write-Host (Get-GutMessage '卸载失败' 'アンインストールに失敗しました' 'Uninstall failed') $_.Exception.Message; exit 1}
 $root=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) GalUnzipTools
-if($PSScriptRoot -ne $root -or !(Test-Path -LiteralPath "$root\GUT-001.marker")){throw 'Invalid installation'}
+if($PSScriptRoot -ne $root -or !(Test-Path -LiteralPath "$root\GUT-001.marker")){throw (Get-GutMessage '安装位置无效' 'インストール先が無効です' 'Invalid installation')}
 function Confirm-GutDirectory($dir){
- if((Get-Item -LiteralPath $dir -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Link detected'}
+ if((Get-Item -LiteralPath $dir -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw (Get-GutMessage '检测到链接' 'リンクが検出されました' 'Link detected')}
  foreach($sub in [IO.Directory]::GetDirectories($dir)){Confirm-GutDirectory $sub}
 }
 Confirm-GutDirectory $root
@@ -23,6 +35,7 @@ foreach($dir in $GutDirs){
 [IO.File]::Delete("$root\Remove.ps1")
 if(![IO.Directory]::GetFileSystemEntries($root).Length){[IO.Directory]::Delete($root)}
 if([Microsoft.Win32.Registry]::GetValue("HKEY_CURRENT_USER\$arp",'InstallLocation','') -eq $root){[Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($arp,$false)}
-Write-Host "Gal Unzip Tools 卸载完成。保留其他文件。"
+Write-Host (Get-GutMessage 'Gal Unzip Tools 卸载完成。' 'Gal Unzip Tools のアンインストールが完了しました。' 'Gal Unzip Tools uninstalled.')
+
 
 
