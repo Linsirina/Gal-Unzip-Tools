@@ -1,8 +1,18 @@
 # Gal Unzip Tools
 
+**语言 / Language：** [简体中文 / English（当前）](README.md) | [English](README.en.md) | [日本語](README.ja.md)
+
 免费开源的 Windows 7-Zip 右键增强组件。提供两个独立的传统右键菜单：**智能解压**与**深层解压**，支持现有后端的 LZ4 与 SSE ENC 解包。
 
 A free and open-source Windows 7-Zip context-menu enhancement with smart extraction, recursive extraction, LZ4 and SSE ENC support.
+
+本工具针对 **Galgame 游戏压缩包与补丁** 的常见结构进行适配优化，可直接解压受支持的 LZ4 文件及需要密码的 ENC 加密文件。**本工具不提供密码破解或加密绕过功能，解压加密文件仍须输入正确密码。**
+
+「智能解压」主要面向批量整理 Galgame 压缩包：遇到缺少统一顶层文件夹的压缩包时，自动创建同名目录，避免解压后大量文件散落在当前目录。「深层解压」则主要面向多重嵌套的游戏补丁包，原本需要手动解压三四次的内容，现在可以一次操作连续解包，直到取得实际文件。
+
+Designed for **visual novel (galgame) archives and patches**, it supports direct extraction of compatible LZ4 files and password-protected ENC files. **It does not crack passwords or bypass encryption; encrypted files still require the correct password.**
+
+Smart Extraction helps with batch extraction by creating a destination folder when an archive lacks a single top-level folder, preventing loose files from scattering. Recursive Extraction targets patches nested three or four archives deep, automatically unpacking successive layers to reach the actual files in one operation.
 
 ## 功能 / Features
 
