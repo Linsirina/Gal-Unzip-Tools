@@ -2,6 +2,14 @@
 
 **语言 / Language：** [简体中文 / English（当前）](README.md) | [English](README.en.md) | [日本語](README.ja.md)
 
+**v1.3.0 · 最终更新版**　|　**Final planned release**
+
+计划中的功能已全部完成，预计无需再更新。
+
+All planned features are complete. No further updates are expected.
+
+[下载安装包 · Windows x64](https://github.com/Linsirina/Gal-Unzip-Tools/releases/download/v1.3/Gal-Unzip-Tools-v1.3.0-Setup.exe) · [GitHub Release](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.3)
+
 免费开源的 Windows 7-Zip 右键增强组件。提供两个独立的传统右键菜单：**智能解压**与**深层解压**，支持现有后端的 LZ4 与 SSE ENC 解包。
 
 A free and open-source Windows 7-Zip context-menu enhancement with smart extraction, recursive extraction, LZ4 and SSE ENC support.
@@ -20,16 +28,14 @@ Smart Extraction helps with batch extraction by creating a destination folder wh
 - **深层解压 / Recursive extraction**：自动继续解开嵌套压缩包，并报告失败层级。
 
   > **⚠️ 使用提示：** 不建议对普通软件安装包或程序压缩包使用「深层解压」。该功能会递归识别并解开内部的其他压缩包，可能打乱原有文件结构。普通软件压缩包建议使用「智能解压」。
-- **LZ4 与 ENC**：沿用既有解压后端；ENC 提示输入密码，中文密码请勾选输入框旁的中文输入提示选项。
+- **LZ4 与 ENC**：沿用既有解压后端；ENC 提示输入密码，输入中文或日文密码前，请勾选「显示密码（启用输入法）」。
 - **Windows 右键菜单**：Windows 11 通过「显示更多选项」访问两个独立入口；不提供新式一级菜单，不修改原 7-Zip 默认打开方式。
 
 **原包保留 / Archive preservation：** 解压完成后不会删除原始压缩包；使用「深层解压」时，解压过程中发现并处理的内部嵌套压缩包也会一并保留。
 
-## 版本状态 / Release status
+## 分卷解压 / Multi-volume archives
 
-[下载 v1.3（Windows x64）](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.3) · 安装包版本 1.3.0。
-
-**分卷解压**：将同组分卷按原名放在同一目录，任选一卷执行智能解压或深层解压。标准分卷 ZIP 需要最后的 .zip 文件。深层解压自动识别嵌套分卷，每组只处理一次。缺卷时按提示补齐后重试。
+将同组分卷按原名放在同一目录，任选一卷执行智能解压或深层解压。标准分卷 ZIP 需要最后的 .zip 文件。深层解压自动识别嵌套分卷，每组只处理一次。缺卷时按提示补齐后重试。
 
 .7z.001 / .zip.001 / .z01 + .zip / .part1.rar / .part01.rar / .rar + .r00
 
