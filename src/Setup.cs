@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.IO.Compression;
 using System.Reflection;
@@ -72,7 +72,7 @@ class Setup {
   try{
    Language.Load(root);Application.EnableVisualStyles();
    if(!quiet&&!PickLanguage())return 1;
-   if(!quiet&&MessageBox.Show(string.Format(Language.T("将安装到 {0}，并添加智能解压、深层解压两个右键菜单。","{0} にインストールし、スマート解凍と再帰解凍を右クリックメニューに追加します。","Install to {0} and add Smart Extract and Deep Extract to the context menu?"),root),"Gal Unzip Tools 1.2.0",MessageBoxButtons.OKCancel)!=DialogResult.OK)return 1;
+   if(!quiet&&MessageBox.Show(string.Format(Language.T("将安装到 {0}，并添加智能解压、深层解压两个右键菜单。","{0} にインストールし、スマート解凍と再帰解凍を右クリックメニューに追加します。","Install to {0} and add Smart Extract and Deep Extract to the context menu?"),root),"Gal Unzip Tools 1.3.0",MessageBoxButtons.OKCancel)!=DialogResult.OK)return 1;
    if(Directory.Exists(root)){
     if((File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0||!File.Exists(Path.Combine(root,"GUT-001.marker")))throw new Exception(Language.T("已有非本组件目录","別のフォルダーが既に存在します","Installation folder belongs to another application"));
     foreach(var dir in Directory.GetDirectories(root))Check(dir);
@@ -135,7 +135,7 @@ class Setup {
    if(Directory.Exists(root)){Directory.Move(root,backup);moved=true;}
    Directory.Move(next,root);published=true;
    string icon=MenuIcon(root);
-   // Only replace owned keys. Older releases registered two independent verbs.
+   // Only replace owned keys. Strictly keeps only 2 context menu verbs (Smart Extract & Deep Extract).
    foreach(string name in new[]{"smart","deep","menu","01smart","02deep"}){
     string key=verbs+name;
     using(var old=Registry.CurrentUser.OpenSubKey(key)){
@@ -155,7 +155,7 @@ class Setup {
     }
    }
    using(var k=Registry.CurrentUser.CreateSubKey(arp)){
-    k.SetValue("LanguageMode",Language.Mode);k.SetValue("DisplayName","Gal Unzip Tools");k.SetValue("DisplayVersion","1.2.0");k.SetValue("InstallLocation",root);
+    k.SetValue("LanguageMode",Language.Mode);k.SetValue("DisplayName","Gal Unzip Tools");k.SetValue("DisplayVersion","1.3.0");k.SetValue("InstallLocation",root);
     k.SetValue("UninstallString","\""+Environment.SystemDirectory+"\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -ExecutionPolicy Bypass -File \""+root+"\\Remove.ps1\"");
    }
 #if TEST_ROLLBACK
@@ -175,19 +175,9 @@ class Setup {
    if(Directory.Exists(next))Directory.Delete(next,true);
   }
   if(moved)try{Directory.Delete(backup,true);}catch(Exception e){MessageBox.Show(Language.T("升级成功，备份清理失败 ","更新は完了しましたが、バックアップを削除できません ","Upgrade complete. Could not remove backup ")+backup+" "+e.Message);}
- } static void Check(string dir){
+ }
+ static void Check(string dir){
   if((File.GetAttributes(dir)&FileAttributes.ReparsePoint)!=0)throw new Exception(Language.T("目录含链接","フォルダーにリンクが含まれています","Folder contains links"));
   foreach(var d in Directory.GetDirectories(dir))Check(d);
  }
 }
-
-
-
-
-
-
-
-
-
-
-

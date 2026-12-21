@@ -1,9 +1,9 @@
 ﻿param([string]$Fixtures=(Join-Path $PSScriptRoot '../../../volumes-R08'))
 $ErrorActionPreference='Stop'
 $Fixtures=(Resolve-Path $Fixtures).Path
-$bin=(Resolve-Path "$PSScriptRoot/../../../bin-v1.2.0").Path
+$bin=(Resolve-Path "$PSScriptRoot/../../../bin-v1.3.0").Path
 $z="$bin\7z.exe"
-$work=(New-Item -ItemType Directory "$Fixtures/测试 日文 $([guid]::NewGuid().ToString('N').Substring(0,6))").FullName
+$work=(New-Item -ItemType Directory "$Fixtures/R10-测试 日文 $([guid]::NewGuid().ToString('N').Substring(0,6))").FullName
 $flags=[Reflection.BindingFlags]'Static,NonPublic'
 $t=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes("$bin\Gut.exe")).GetType('Gut')
 $t.GetField('home',$flags).SetValue($null,$bin)
@@ -98,5 +98,4 @@ try{
    Assert-Case ($p.ExitCode -eq 0 -and (Get-TreeDigest "$dir/$out") -eq (Get-TreeDigest $ref)) "WinEXE $mode $id SHA256"
   }
  }
-}finally{Pop-Location}
-
+}finally{Pop-Location; Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue}

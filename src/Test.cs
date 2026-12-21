@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -25,13 +25,17 @@ class Test {
  static string Mix(string chars){return new string(Enumerable.Range(0,9).Select(i=>chars[r.Next(chars.Length)]).ToArray());}
  static bool Same(string file){return File.Exists(file)&&File.ReadAllBytes(file).SequenceEqual(File.ReadAllBytes("data.txt"));}
  static void Check(string id,bool ok){
-  Console.WriteLine(id+" "+(ok?"PASS":"FAIL")+" "+string.Join(" ",Gut.errors));Gut.errors.Clear();
+  Console.WriteLine(id+" "+(ok?"PASS":"FAIL")+" "+string.Join(" ",Gut.errors));
+  if(!ok)Environment.ExitCode=1;
+  Gut.errors.Clear();
  }
  static void Add(string name,string files){
   Gut.Run("a -sccUTF-8 \""+Path.GetFullPath(name)+"\" "+string.Join(" ",files.Split(' ').Select(x=>"\""+Path.GetFullPath(x)+"\"")));
  }
  [STAThread] static void Main(string[] a){
+  LongPath.EnableDotNetLongPaths();
   Gut.home=Path.GetFullPath(a[0]);
+  Gut.conflictHandler=delegate(string target,bool isDir){return TargetConflictAction.Error;};
   Directory.CreateDirectory("中文 日本語 & [1]");Directory.SetCurrentDirectory("中文 日本語 & [1]");
   File.WriteAllText("data.txt","GUT 验证 "+Guid.NewGuid());
   Directory.CreateDirectory("Game");File.Copy("data.txt","Game/game.txt");
@@ -66,27 +70,26 @@ class Test {
    if(id=="T10")pw+=Mix("ABCD")+" 8&\"!全角＃한글";
    string file=Path.GetFullPath(id+".txt");File.Copy("data.txt",file);
    var old=Gut.home;
+   if(Console.InputEncoding.GetPreamble().Length!=0)try{Console.InputEncoding=new UTF8Encoding(false);}catch{}
    var p=new System.Diagnostics.Process();
-   p.StartInfo=new System.Diagnostics.ProcessStartInfo(Path.Combine(old,@"jre\bin\java.exe"),"-jar \""+Path.Combine(old,"ssefenc.jar")+"\" enc \""+file+"\""){UseShellExecute=false,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true};
-   p.Start();var bytes=Encoding.UTF8.GetBytes(pw+"\n"+pw+"\n");p.StandardInput.BaseStream.Write(bytes,0,bytes.Length);p.StandardInput.Close();p.WaitForExit();
+   p.StartInfo=new System.Diagnostics.ProcessStartInfo(Path.Combine(old,@"jre\bin\java.exe"),"-Dfile.encoding=UTF-8 -jar \""+Path.Combine(old,"ssefenc.jar")+"\" enc \""+file+"\""){UseShellExecute=false,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true};
+   p.Start();
+   var po=p.StandardOutput.ReadToEndAsync();var pe=p.StandardError.ReadToEndAsync();
+   var bytes=new UTF8Encoding(false).GetBytes(pw+"\n"+pw+"\n");p.StandardInput.BaseStream.Write(bytes,0,bytes.Length);p.StandardInput.Close();p.WaitForExit();
+   System.Threading.Tasks.Task.WaitAll(po,pe);
    Console.WriteLine(id+" SSE enc exit "+p.ExitCode);
-   File.Delete(file);Gut.prompt=x=>Dialog(x,pw);Gut.Extract(file+".enc",false);Check(id,Same(file+"/"+id+".txt")&&Gut.errors.Count==0);
+   File.Delete(file);Gut.sessionPasswords.Clear();Gut.prompt=x=>Dialog(x,pw);Gut.Extract(file+".enc",false);Check(id,Same(file+"/"+id+".txt")&&Gut.errors.Count==0);
    if(id=="T05"){
-    File.Copy(file+".enc","wrong.enc");Gut.prompt=x=>Guid.NewGuid().ToString();Gut.Extract("wrong.enc",false);
+    File.Copy(file+".enc","wrong.enc");Gut.sessionPasswords.Clear();Gut.prompt=x=>Guid.NewGuid().ToString();Gut.Extract("wrong.enc",false);
     Check("T06",Gut.errors.Any(x=>x.Contains("密码错误"))&&!Directory.Exists("wrong"));
-    File.Copy(file+".enc","cancel.enc");Gut.prompt=x=>Dialog(x,null);Gut.Extract("cancel.enc",false);Check("T07-dialog",Gut.errors.Any(x=>x.Contains("取消"))&&!Directory.Exists("cancel"));
-    File.Copy(file+".enc","runtime.enc");Gut.prompt=x=>pw;
+    File.Copy(file+".enc","cancel.enc");Gut.sessionPasswords.Clear();Gut.prompt=x=>Dialog(x,null);Gut.Extract("cancel.enc",false);Check("T07-dialog",Gut.errors.Any(x=>x.Contains("取消"))&&!Directory.Exists("cancel"));
+    File.Copy(file+".enc","runtime.enc");Gut.sessionPasswords.Clear();Gut.prompt=x=>pw;
     int reads=0;Gut.Available=x=>x.EndsWith("-sse")||++reads<=2?1L<<30:1;
     Gut.Extract("runtime.enc",true);
     Check("runtime protection",Gut.errors.Any(x=>x.Contains("磁盘空间不足"))&&File.Exists("runtime.enc")&&!Directory.Exists("runtime"));
     Gut.Available=original;Gut.budgets.Clear();
-    Add("nested.zip",id+".txt.enc");Gut.prompt=x=>Dialog(x,pw);Gut.Extract("nested.zip",true);Check("nested ENC",Same("nested/T05.txt/T05.txt"));
+    Add("nested.zip",id+".txt.enc");Gut.sessionPasswords.Clear();Gut.prompt=x=>Dialog(x,pw);Gut.Extract("nested.zip",true);Check("nested ENC",Same("nested/T05.txt/T05.txt"));
    }
   }
  }
 }
-
-
-
-
-

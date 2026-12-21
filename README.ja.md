@@ -21,7 +21,7 @@ Gal Unzip Tools は、Windows の 7-Zip 向けに開発された無料・オー�
 
 ## リリース状況
 
-[v1.2 をダウンロード（Windows x64）](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.2) · インストーラー 1.2.0。
+[v1.3 をダウンロード（Windows x64）](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.3) · インストーラー 1.3.0。
 
 **分割ファイルの解凍** — 全巻を元の名前で同じフォルダーに置き、いずれか一つを選んで「スマート解凍」または「再帰解凍」を実行します。分割 ZIP の最後の .zip も必要です。再帰解凍では入れ子の各セットを一度だけ処理します。不足分を揃えてから再試行してください。
 

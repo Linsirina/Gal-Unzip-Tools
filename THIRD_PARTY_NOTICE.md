@@ -13,3 +13,9 @@
 本声明不限制原作者及其他权利人依法享有的权利。
 
 本项目另使用 SSE File Encryptor 和 Eclipse Temurin Java 运行时；其版权与许可由各自的权利人及随附许可证文件规定。本声明不替代任何第三方许可证或源码提供义务。
+
+## v1.1.0 Windows x64
+
+- 7-Zip Zstandard 22.01 ZS v1.5.4 R4 — Igor Pavlov / Tino Reichardt. 7z.exe, 7z.dll and the application icon from 7zG.exe. See License.txt (LGPL, BSD and unRAR restrictions). Upstream https://github.com/mcmilk/7-Zip-zstd
+- S.S.E. File Encryptor CLI 17.4.4 — Paranoia Works. See License/LICENSE.txt and License/THIRD-PARTY-NOTICES.txt for MIT and bundled library notices. https://paranoiaworks.mobi/
+- Eclipse Temurin 21.0.13.1+2 x64 — Eclipse Adoptium. See jre/release and jre/legal for GPLv2, applicable exceptions and per-module terms. https://adoptium.net/

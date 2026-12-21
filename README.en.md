@@ -21,7 +21,7 @@ Smart Extraction makes batch extraction of visual novel archives more manageable
 
 ## Release status
 
-[Download v1.2 for Windows x64](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.2) · Installer version 1.2.0.
+[Download v1.3 for Windows x64](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.3) · Installer version 1.3.0.
 
 **Multi-volume archives** — Keep all parts together with their original names. Select any one part and choose Smart Extract or Deep Extract. Keep the final .zip for spanned ZIP archives. Deep Extract processes each nested set once. Restore missing parts before retrying.
 

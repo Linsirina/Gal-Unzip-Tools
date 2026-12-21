@@ -27,7 +27,7 @@ Smart Extraction helps with batch extraction by creating a destination folder wh
 
 ## 版本状态 / Release status
 
-[下载 v1.2（Windows x64）](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.2) · 安装包版本 1.2.0。
+[下载 v1.3（Windows x64）](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.3) · 安装包版本 1.3.0。
 
 **分卷解压**：将同组分卷按原名放在同一目录，任选一卷执行智能解压或深层解压。标准分卷 ZIP 需要最后的 .zip 文件。深层解压自动识别嵌套分卷，每组只处理一次。缺卷时按提示补齐后重试。
 
