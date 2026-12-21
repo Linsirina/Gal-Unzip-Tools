@@ -21,7 +21,11 @@ Smart Extraction makes batch extraction of visual novel archives more manageable
 
 ## Release status
 
-**GUT-001-R04** is the current production baseline, published as **v1.0.0**. The maintainer confirms installation, hands-on testing and regular use on Windows; this does not mean every platform and test case (including Windows 10) has been independently retested. Download from the [v1.0.0 Release](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.0.0).
+[Download v1.2 for Windows x64](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.2) · Installer version 1.2.0.
+
+**Multi-volume archives** — Keep all parts together with their original names. Select any one part and choose Smart Extract or Deep Extract. Keep the final .zip for spanned ZIP archives. Deep Extract processes each nested set once. Restore missing parts before retrying.
+
+.7z.001 / .zip.001 / .z01 + .zip / .part1.rar / .part01.rar / .rar + .r00
 
 ## License
 
@@ -33,4 +37,4 @@ The project uses 7-Zip Zstandard (Tino Reichardt / mcmilk), SSE File Encryptor (
 
 ## Source and build
 
-The original R04 handoff's `src/` contains the C# core, installer, uninstall scripts and test entry points. The build scripts reference external working directories containing 7-Zip Zstandard and SSE/Java dependencies. Public source and independent build materials are still being checked and completed.
+The `src/` contains the C# core, installer, uninstall scripts and test entry points. The build scripts reference external working directories containing 7-Zip Zstandard and SSE/Java dependencies. See src/fixtures.csv for test fixtures and checksums.

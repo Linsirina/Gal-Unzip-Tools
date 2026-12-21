@@ -172,7 +172,13 @@ class Gut {
    System.Threading.Tasks.Task.WaitAll(output,err);
    int n=p.ExitCode;
    if(n!=0){
-    if(!java)throw new Exception("7-Zip "+n+" "+err.Result.Trim());
+    if(!java){
+     if(args.StartsWith("l ")){
+      var missing=Regex.Match(output.Result,@"(?im)^ERROR = Missing volume\s*:\s*([^\r\n]+)");
+      if(missing.Success)throw Volumes.Missing(missing.Groups[1].Value);
+     }
+     throw new Exception("7-Zip "+n+" "+err.Result.Trim());
+    }
     throw new Exception(n==3?Language.T("密码错误或 ENC 无效 (3)","パスワードが違うか、ENC が無効です (3)","Incorrect password or invalid ENC (3)"):n==6||n==7?Language.T("ENC 损坏 (","ENC の破損 (","Damaged ENC (")+n+")":n==1?(err.Result.IndexOf("file not found",StringComparison.OrdinalIgnoreCase)>=0?Language.T("SSE 无法访问输入文件，请检查路径","入力ファイルにアクセスできません。パスを確認してください","SSE cannot access the input file. Check its path."):Language.T("SSE 启动或参数失败 (1)","SSE の起動または引数のエラー (1)","SSE startup or argument error (1)")):Language.T("SSE 解包失败 ","SSE 復号エラー ","SSE extraction failed ")+n);
    }
    return output.Result;
@@ -184,14 +190,20 @@ class Gut {
      Regex.IsMatch(part,@"^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]) *(\.|$)",RegexOptions.IgnoreCase))
     throw new Exception(Language.T("不安全路径 ","安全でないパス ","Unsafe path ")+name);
  }
- static void Archive(string file,string dir){
-  string list=Run("l -slt -sccUTF-8 -spd -- "+Q(file));
+ static void Archive(string file,string dir,Volumes set=null){
+  string list;
+  try{list=Run("l -slt -sccUTF-8 -spd -- "+Q(file));}
+  catch(Exception e){
+   if(set==null||!set.Multi||!e.Message.StartsWith("7-Zip "))throw;
+   throw Volumes.Incomplete((set.Next==null?"":set.Next+" ")+e.Message);
+  }
   string type=Regex.Match(list,@"(?m)^Type = (\S+)").Groups[1].Value;
+  type=(set??Volumes.Resolve(file)).VerifyListing(list,type);
   if(!Regex.IsMatch(type,@"(?i)^(7z|zip|rar5?|tar|gzip|xz|lz4|bzip2|zstd|cab|wim|iso|lzh|arj|cpio|lzma|lzip|z|nsis|chm|udf|ar|rpm|deb)$"))throw new Exception(Language.T("未启用格式 ","未対応の形式 ","Unsupported format ")+type);
   if(Regex.IsMatch(list,@"(?im)^(Symbolic Link|Hard Link|Copy Link) = [^\r\n]+|^(Anti|Alternate Stream|Encrypted) = \+|^(Mode|Attributes) = (.* )?l[rwx-]"))throw new Exception(Language.T("拒绝链接、加密条目或特殊流","リンク、暗号化項目、特殊ストリームは展開できません","Links, encrypted entries and special streams are blocked"));
   foreach(Match m in Regex.Matches(list,@"(?m)^Path = ([^\r\n]+)").Cast<Match>().Skip(1))Validate(m.Groups[1].Value);
   if(budget!=null){
-   long estimate=Regex.Matches(list,@"(?m)^Size = (\d+)").Cast<Match>().Sum(m=>long.Parse(m.Groups[1].Value));
+   long estimate=Regex.Matches(list.Substring(Math.Max(0,list.IndexOf("----------",StringComparison.Ordinal))),@"(?m)^Size = (\d+)").Cast<Match>().Sum(m=>long.Parse(m.Groups[1].Value));
    budget.Check(dir,estimate,0);
   }
   Phase(Language.T("正在解压","解凍中","Extracting"));
@@ -220,18 +232,31 @@ class Gut {
   return BitConverter.ToString(h).Replace("-","");
  }
  internal static void Extract(string path,bool deep,int depth=1){
-  string stage=null;
+  string stage=null;System.Threading.Mutex gate=null;bool acquired=false;
   try{
    path=Path.GetFullPath(path);
+   var set=Volumes.Resolve(path);
+
+   path=set.Entry;
    if(!seen.Add(path))return;
+   if(set.Multi){
+    // Explorer may launch a process per selected volume.
+    using(var hash=SHA256.Create()){
+     string id=BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(path.ToUpperInvariant())));
+     gate=new System.Threading.Mutex(false,@"Local\GalUnzipTools.Vol."+id);
+    }
+    try{acquired=gate.WaitOne(0);}catch(System.Threading.AbandonedMutexException){acquired=true;}
+    if(!acquired)return;
+    set.Check();
+   }
    string sig=Magic(path);
    bool enc=sig.StartsWith("5353454645")||Regex.IsMatch(path,@"(?i)\.enc$");
-   if(depth>1&&!enc&&!Regex.IsMatch(sig,"^(504B0304|377ABCAF271C|52617221|04224D18|FD377A585A00|1F8B08|28B52FFD|425A68)")&&
+   if(depth>1&&!set.Multi&&!enc&&!Regex.IsMatch(sig,"^(504B0304|377ABCAF271C|52617221|04224D18|FD377A585A00|1F8B08|28B52FFD|425A68)")&&
     !Regex.IsMatch(path,@"(?i)\.(zip|7z|rar|tar|gz|tgz|xz|txz|bz2|lz4|tlz4|zst[d]?|cab|wim|iso|lzh|arj|cpio|lzma|lz|z|rpm|deb)$"))return;
    if(depth>1&&Regex.IsMatch(path,@"(?i)\.(docx|xlsx|pptx|apk|jar|od[tps]|epub)$"))return;
    if(depth>limit)throw new Exception(Language.T("超过最大深度 ","最大階層数を超えました ","Maximum depth exceeded ")+limit);
    string parent=Path.GetDirectoryName(path);
-   string stem=Regex.Replace(Path.GetFileNameWithoutExtension(path),@"(?i)\.tar$","");
+   string stem=set.Stem??Regex.Replace(Path.GetFileNameWithoutExtension(path),@"(?i)\.tar$","");
    if(stem=="")stem="output";
    Validate(stem);
    current=string.Format(Language.T("第 {0} 层","第 {0} 階層","Level {0}"),depth)+"   ·   "+Path.GetFileName(path);
@@ -250,7 +275,7 @@ class Gut {
    Directory.CreateDirectory(stage);
    if(enc && new FileInfo(path).Length<8)throw new Exception(Language.T("ENC 损坏：头部截断","ENC ヘッダーが不完全です","Truncated ENC header"));
    if(enc)Decrypt(path,stage,pwd);
-   else Archive(path,stage);
+   else Archive(path,stage,set);
    Phase(Language.T("正在检查解压结果","解凍結果を確認中","Checking extracted files"));
    var items=Directory.GetFileSystemEntries(stage);
    if(items.Length==0)throw new Exception(Language.T("无输出","ファイルが出力されませんでした","No files were extracted"));
@@ -264,7 +289,7 @@ class Gut {
    if(deep)foreach(var file in Walk(target).ToArray()){Phase(Language.T("正在查找嵌套压缩包","入れ子のアーカイブを検索中","Looking for nested archives"));Extract(file,true,depth+1);}
   }catch(Exception e){
    errors.Add(string.Format(Language.T("第 {0} 层","第 {0} 階層","Level {0}"),depth)+" "+path+" — "+e.Message+(stage!=null&&Directory.Exists(stage)?Language.T("\n未完成，隔离目录 ","\n未完了。一時フォルダー ","\nIncomplete. Staging folder ")+stage:""));
-  }
+  }finally{if(gate!=null){if(acquired)gate.ReleaseMutex();gate.Dispose();}}
  }
  [STAThread] static int Main(string[] a){
   if(a.Length<2)return 1;
@@ -280,6 +305,8 @@ class Gut {
   return errors.Count==0?0:1;
  }
 }
+
+
 
 
 

@@ -72,7 +72,7 @@ class Setup {
   try{
    Language.Load(root);Application.EnableVisualStyles();
    if(!quiet&&!PickLanguage())return 1;
-   if(!quiet&&MessageBox.Show(string.Format(Language.T("将安装到 {0}，并添加智能解压、深层解压两个右键菜单。","{0} にインストールし、スマート解凍と再帰解凍を右クリックメニューに追加します。","Install to {0} and add Smart Extract and Deep Extract to the context menu?"),root),"Gal Unzip Tools 1.1.0",MessageBoxButtons.OKCancel)!=DialogResult.OK)return 1;
+   if(!quiet&&MessageBox.Show(string.Format(Language.T("将安装到 {0}，并添加智能解压、深层解压两个右键菜单。","{0} にインストールし、スマート解凍と再帰解凍を右クリックメニューに追加します。","Install to {0} and add Smart Extract and Deep Extract to the context menu?"),root),"Gal Unzip Tools 1.2.0",MessageBoxButtons.OKCancel)!=DialogResult.OK)return 1;
    if(Directory.Exists(root)){
     if((File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0||!File.Exists(Path.Combine(root,"GUT-001.marker")))throw new Exception(Language.T("已有非本组件目录","別のフォルダーが既に存在します","Installation folder belongs to another application"));
     foreach(var dir in Directory.GetDirectories(root))Check(dir);
@@ -155,7 +155,7 @@ class Setup {
     }
    }
    using(var k=Registry.CurrentUser.CreateSubKey(arp)){
-    k.SetValue("LanguageMode",Language.Mode);k.SetValue("DisplayName","Gal Unzip Tools");k.SetValue("DisplayVersion","1.1.0");k.SetValue("InstallLocation",root);
+    k.SetValue("LanguageMode",Language.Mode);k.SetValue("DisplayName","Gal Unzip Tools");k.SetValue("DisplayVersion","1.2.0");k.SetValue("InstallLocation",root);
     k.SetValue("UninstallString","\""+Environment.SystemDirectory+"\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -ExecutionPolicy Bypass -File \""+root+"\\Remove.ps1\"");
    }
 #if TEST_ROLLBACK
@@ -180,6 +180,7 @@ class Setup {
   foreach(var d in Directory.GetDirectories(dir))Check(d);
  }
 }
+
 
 
 

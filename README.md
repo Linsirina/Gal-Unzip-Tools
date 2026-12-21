@@ -27,7 +27,11 @@ Smart Extraction helps with batch extraction by creating a destination folder wh
 
 ## 版本状态 / Release status
 
-**GUT-001-R04** 是当前正式使用基线，已作为 **v1.0.0** 发布。维护者已确认在 Windows 环境中完成安装、现场测试并投入日常使用。该确认不代表每个测试矩阵项目（包括 Windows 10）均经过独立复测。安装包请见 [v1.0.0 Release](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.0.0)。
+[下载 v1.2（Windows x64）](https://github.com/Linsirina/Gal-Unzip-Tools/releases/tag/v1.2) · 安装包版本 1.2.0。
+
+**分卷解压**：将同组分卷按原名放在同一目录，任选一卷执行智能解压或深层解压。标准分卷 ZIP 需要最后的 .zip 文件。深层解压自动识别嵌套分卷，每组只处理一次。缺卷时按提示补齐后重试。
+
+.7z.001 / .zip.001 / .z01 + .zip / .part1.rar / .part01.rar / .rar + .r00
 
 ## 开源许可证 / License
 
@@ -41,4 +45,4 @@ Original source code that Linsirina has the right to license is released under t
 
 ## 源码与构建 / Source and build
 
-原始 R04 审核交付中的 `src/` 包含 C# 核心、安装器、卸载脚本和测试入口；构建依赖外部原始工作区的 7-Zip Zstandard 和 SSE/Java 文件。公开源码及构建材料将在核验后补齐。
+`src/` 包含 C# 核心、安装器、卸载脚本和测试入口；构建依赖外部原始工作区的 7-Zip Zstandard 和 SSE/Java 文件。分卷测试样本来源和哈希见 src/fixtures.csv。
